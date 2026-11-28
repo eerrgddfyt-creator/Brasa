@@ -6,6 +6,22 @@ Seguimos o versionamento semântico (MAJOR.MINOR.PATCH). A versão fica em `cons
 - MAJOR (1.0.0): lançamento público ou mudança que exige ação (ex.: mudar o banco de dados).
 Enquanto estiver em 0.x o app está em desenvolvimento inicial. Toda mudança no schema.sql deve ser citada aqui.
 
+## [0.5.0] - 2026-11-27
+### Adicionado
+- Chat da Kick dentro do Brasa (só leitura): as mensagens do chat da live aparecem junto com as do Brasa, com filtro Tudo, Kick ou Brasa. Usa os webhooks oficiais da Kick (evento chat.message.sent).
+- O Worker valida a assinatura de cada aviso da Kick, limita a cerca de 6 mensagens por segundo por canal e cancela assinaturas paradas (cron).
+### Observações
+- Em canais muito movimentados o chat mostra uma amostra das mensagens.
+- Comentar na Kick pelo Brasa ainda não é possível: virá com o login da Kick (0.6.0).
+### Banco de dados e servidor
+- Rodar atualizacao-0.5.0.sql no Supabase; atualizar o Worker e criar os segredos SUPABASE_URL e SUPABASE_SECRET_KEY; configurar o webhook no app da Kick. O schema.sql já inclui o SQL.
+
+## [0.4.2] - 2026-11-27
+### Corrigido
+- Conta criada, mas o Perfil dizia "Não encontramos seu perfil": o app agora mostra o erro real e tenta criar o perfil sozinho (função ensure_profile).
+### Banco de dados
+- Rodar reparo-0.4.2.sql no Supabase: permissões de leitura explícitas, gatilho de cadastro recriado, função ensure_profile e perfis das contas que ficaram sem. O schema.sql já inclui isso.
+
 ## [0.4.1] - 2026-11-27
 ### Corrigido
 - Biblioteca do Supabase atualizada (2.106.1) para funcionar com as novas chaves publishable.

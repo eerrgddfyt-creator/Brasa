@@ -75,7 +75,7 @@ fs(){const p=$('#pl');(p.requestFullscreen||p.webkitRequestFullscreen||(()=>Prom
 apclr(){API='';KV.set('api','');L={top:[],mine:[],err:'',busy:false,at:0};act.x();render(true)},
 async apsave(){const s=$('#aps'),u=$('#ap').value.trim().replace(/\/+$/,'');if(!/^(https:\/\/[^\s"'<>]+|http:\/\/localhost(:\d+)?)$/i.test(u)){s.textContent='Endereço inválido. Use um link que comece com https://';return}
 s.textContent='Testando…';try{const r=await fetch(u+'/health'),j=await r.json();if(!r.ok||!j.ok)throw Error(j.ok===false?'o servidor não tem as chaves da Kick configuradas':'resposta '+r.status);API=u;KV.set('api',u);L.at=0;act.x();toast('API conectada');render(true);load(true)}catch(e){s.textContent='Não deu certo: '+e.message}}};
-window.Brasa={VW,act,esc,I,toast,sh,art,mark,catArt,route,render:()=>render(true),view:()=>V};
+window.Brasa={VW,act,esc,I,toast,sh,art,mark,catArt,api:()=>API,route,render:()=>render(true),view:()=>V};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&act[b.dataset.a])act[b.dataset.a](b,e)});
 document.addEventListener('input',e=>{if(e.target.id==='q'){Q=e.target.value;res()}});
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);

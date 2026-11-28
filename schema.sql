@@ -159,3 +159,90 @@ end $$;
 --   banir:   insert into public.chat_bans(user_id, reason) select id, 'motivo' from public.profiles where username = 'fulano';
 --   apagar:  delete from public.chat_messages where id = 123;
 --   limpar mensagens com mais de 3 dias: delete from public.chat_messages where created_at < now() - interval '3 days';
+
+
+-- ===== Versão 0.4.2: reparo (mesmo conteúdo de reparo-0.4.2.sql) =====
+-- Brasa 0.4.2 · Reparo. Rode UMA vez no SQL Editor do Supabase (pode rodar de novo sem problema).
+-- 1) Permissões explícitas: projetos novos do Supabase podem não liberar as tabelas por padrão.
+grant usage on schema public to anon, authenticated;
+grant select on public.items, public.profiles, public.chat_messages to anon, authenticated;
+grant select on public.inventory to authenticated;
+grant update (display_name) on public.profiles to authenticated;
+grant insert on public.chat_messages to authenticated;
+grant execute on function public.equip(text, text) to authenticated;
+
+-- 2) Função que o app chama sozinha quando a conta existe mas o perfil não.
+create or replace function public.ensure_profile() returns void
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); u text;
+begin
+  if uid is null then raise exception 'não autenticado'; end if;
+  if not exists (select 1 from public.profiles where id = uid) then
+    select lower(coalesce(raw_user_meta_data->>'username', '')) into u from auth.users where id = uid;
+    u := coalesce(u, '');
+    if u !~ '^[a-z0-9_]{3,20}$' or u in ('admin','brasa','kick','staff','suporte') or exists (select 1 from public.profiles where username = u) then
+      u := 'user_' || substr(replace(uid::text, '-', ''), 1, 10);
+    end if;
+    insert into public.profiles(id, username, display_name, eq_color, eq_font, eq_tag, eq_frame)
+    values (uid, u, u, 'c_branco', 'f_padrao', 't_novato', 'fr_liso');
+  end if;
+  insert into public.inventory(user_id, item_id) select uid, id from public.items where starter and active on conflict do nothing;
+end $$;
+revoke all on function public.ensure_profile() from public, anon;
+grant execute on function public.ensure_profile() to authenticated;
+
+-- 3) Recria o gatilho de cadastro.
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users for each row execute function public.handle_new_user();
+
+-- 4) Conserta contas que já existem sem perfil.
+do $$
+declare r record; u text;
+begin
+  for r in select x.id, lower(coalesce(x.raw_user_meta_data->>'username', '')) as m from auth.users x where not exists (select 1 from public.profiles p where p.id = x.id) loop
+    u := r.m;
+    if u !~ '^[a-z0-9_]{3,20}$' or u in ('admin','brasa','kick','staff','suporte') or exists (select 1 from public.profiles where username = u) then
+      u := 'user_' || substr(replace(r.id::text, '-', ''), 1, 10);
+    end if;
+    insert into public.profiles(id, username, display_name, eq_color, eq_font, eq_tag, eq_frame) values (r.id, u, u, 'c_branco', 'f_padrao', 't_novato', 'fr_liso');
+  end loop;
+  insert into public.inventory(user_id, item_id) select p.id, i.id from public.profiles p cross join public.items i where i.starter and i.active on conflict do nothing;
+end $$;
+
+-- Conferência (opcional): deve listar SELECT para anon e authenticated.
+--   select grantee, privilege_type from information_schema.role_table_grants where table_name = 'profiles' and grantee in ('anon','authenticated');
+
+
+-- ===== Versão 0.5.0: chat da Kick (mesmo conteúdo de atualizacao-0.5.0.sql) =====
+-- Brasa 0.5.0 · Chat da Kick (leitura). Rode UMA vez no SQL Editor do Supabase (pode rodar de novo sem problema).
+-- Quem grava aqui é só o Worker (com a Secret key). O navegador só consegue LER.
+create table if not exists public.kick_chat(
+  id bigint generated always as identity primary key,
+  msg_id text not null unique,
+  room text not null check (room ~ '^[a-z0-9_-]{2,25}$'),
+  sender text not null,
+  color text,
+  badges text,
+  body text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists kick_chat_room_id on public.kick_chat(room, id desc);
+create table if not exists public.kick_subs(
+  room text primary key,
+  broadcaster_id bigint not null,
+  subscription_id text,
+  last_active timestamptz not null default now()
+);
+alter table public.kick_chat enable row level security;
+alter table public.kick_subs enable row level security;
+drop policy if exists kick_chat_read on public.kick_chat;
+create policy kick_chat_read on public.kick_chat for select using (true);
+revoke all on public.kick_chat from anon, authenticated;
+grant select on public.kick_chat to anon, authenticated;
+revoke all on public.kick_subs from anon, authenticated;
+grant all on public.kick_chat, public.kick_subs to service_role;
+do $$ begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'kick_chat') then
+    alter publication supabase_realtime add table public.kick_chat;
+  end if;
+end $$;

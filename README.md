@@ -25,6 +25,16 @@ O APK é só uma tela de abertura (brasa-apk.zip) que busca o site no GitHub Pag
 4. Para atualizar: troque os arquivos no GitHub e aumente o número em const BRASA_V no index.html do site. O APK avisa e abre a versão nova, sem gerar APK de novo. O GitHub Pages pode demorar alguns minutos para publicar.
 O APK só precisa ser gerado de novo se você mudar o link, o nome ou o visual da abertura.
 
+## Chat da Kick (0.5.0)
+1. **Kick:** em kick.com/settings/developer, abra o app Brasa, ative os Webhooks e coloque em Webhook URL o endereço do seu Worker seguido de /webhook (https://SEU-WORKER.workers.dev/webhook). Marque a permissão events:subscribe e salve.
+2. **Supabase:** rode o atualizacao-0.5.0.sql no SQL Editor. Em Settings > API Keys, crie uma Secret key nova e copie. Ela vai SÓ no Worker, nunca no site e nunca no chat.
+3. **Cloudflare:** substitua o código do Worker pelo brasa-worker.js, e em Settings > Variables and Secrets crie SUPABASE_URL (texto: o endereço do seu projeto) e SUPABASE_SECRET_KEY (tipo Secret). Em Triggers, crie um Cron a cada 3 horas para a limpeza.
+4. Suba o site novo. Abra uma live: em Chat deve aparecer "Chat da Kick conectado (só leitura)".
+Se aparecer "indisponível", o motivo vem escrito na mesma linha.
+
+## Se o Perfil disser "Não encontramos seu perfil" (0.4.2)
+Rode o reparo-0.4.2.sql no SQL Editor do Supabase (pode rodar de novo sem problema). O app mostra um "Detalhe técnico" com o erro real; se continuar, mande esse texto.
+
 ## Chat Brasa (0.4.0)
 1. No Supabase, abra o SQL Editor, cole o atualizacao-0.4.0.sql e rode uma vez. Se você ainda não rodou o schema.sql, rode só o schema.sql, que já inclui o chat.
 2. Em Database > Replication (ou Realtime), confira se a tabela chat_messages está ligada.
