@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="color-scheme" content="dark light"><title>Brasa · lives</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23ff5b2e'/%3E%3Cpath d='M32 11c1 9 13 15 13 28a13 13 0 0 1-26 0c0-7 4-10 6-15 2 3 3 5 5 6 2-6 1-12 2-19z' fill='%23f2e9dc'/%3E%3Cpath d='M32 33c0 5 6 7 6 12a6 6 0 0 1-12 0c0-3 3-5 4-8z' fill='%23ff5b2e'/%3E%3C/svg%3E">
-<script>const BRASA_V='0.5.2';/* versão semântica MAJOR.MINOR.PATCH: veja o CHANGELOG.md */</script>
+<script>const BRASA_V='0.5.3';/* versão semântica MAJOR.MINOR.PATCH: veja o CHANGELOG.md */</script>
 <style>
 :root{--bg:#14110f;--sf:#1e1a17;--sf2:#27221e;--ln:#352f2a;--ink:#f2e9dc;--mu:#a39887;--em:#ff5b2e;--on:#14110f;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 0}
 @media(prefers-color-scheme:light){:root{--bg:#f6efe4;--sf:#ece3d4;--sf2:#e2d7c5;--ln:#d6c9b4;--ink:#1b1613;--mu:#6e6354;--em:#d93f14;--on:#fff}}
@@ -65,6 +65,8 @@ nav{display:flex;border-top:1px solid var(--ln);background:var(--bg);padding-bot
 
 .who2{gap:10px}.who2 .tx b,.who2 .tx small{white-space:normal;overflow:visible;text-overflow:clip}.who2 .tx b{font-size:16px;line-height:1.2;overflow-wrap:anywhere}.who2 .tx small{font-size:13px;line-height:1.3}
 .who2 .btn{margin:0;min-height:40px;padding:8px 14px;font-size:14px;flex:none}.who2 .btn .i{width:18px;height:18px}.av.big{width:46px;height:46px;flex:none}
+
+.who2 .tx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;flex:1}.who2 .tx b{font-size:18px;white-space:normal;overflow-wrap:anywhere;overflow:visible}.wstat{margin:0 0 8px;color:var(--mu);font-size:14px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
@@ -135,7 +137,7 @@ const pc=(c,a,on)=>`<button class="pc${on?' on':''}" data-a="${a}" data-c="${esc
 const feat=l=>`<a class="ft" href="#/assistir/${l.slug}"><div class="th">${art(l.slug)}${l.thumb?`<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(l.thumb)}">`:''}<span class="vw"><i class="dot"></i>${num(l.viewers)}</span><div class="fb">${av(l)}<div><b>${esc(l.slug)}</b><span>${esc(l.title||'')}</span></div></div></div></a>`;
 const sec=(t,b)=>`<h2>${t}</h2>${b}`,skel='<div class="grid">'+'<div class="sk"></div>'.repeat(4)+'</div>';
 const setup=()=>`<div class="box"><div class="bm">${mark(48)}</div><h2 style="margin-top:0">Falta conectar a API da Kick</h2><p>Para saber quem está ao vivo, o Brasa usa a API oficial da Kick por meio de um pequeno servidor seu, assim a chave secreta nunca fica no app. O passo a passo está no README.</p><button class="btn" data-a="cfg">Conectar agora</button><p class="mu sm">Enquanto isso dá para assistir qualquer canal: em Explorar, digite o nome dele.</p></div>`;
-const watchHead=()=>{const s=V.id,l=live(s),f=FOL.includes(s);return`<div class="who2"><span class="av big">${l&&l.avatar?`<img referrerpolicy="no-referrer" alt="" src="${esc(l.avatar)}">`:art(s)}</span><div class="tx"><b>${esc(s)}${l?' <span class="tagl">AO VIVO</span>':''}</b><small>${l?`<span class="vm"><i class="dot"></i>${num(l.viewers)} assistindo</span>${l.at?' · há '+since(l.at):''}`:API?'Sem live no ar agora':'Status ao vivo indisponível'}</small></div><button class="btn${f?' s':''}" data-a="fol" data-s="${s}">${I(f?'heartf':'heart')}${f?'Seguindo':'Seguir'}</button></div>`};
+const watchHead=()=>{const s=V.id,l=live(s),f=FOL.includes(s);return`<div class="who2"><span class="av big">${l&&l.avatar?`<img referrerpolicy="no-referrer" alt="" src="${esc(l.avatar)}">`:art(s)}</span><div class="tx"><b>${esc(s)}</b>${l?'<span class="tagl">AO VIVO</span>':''}</div><button class="btn${f?' s':''}" data-a="fol" data-s="${s}">${I(f?'heartf':'heart')}${f?'Seguindo':'Seguir'}</button></div><p class="wstat">${l?`<span class="vm"><i class="dot"></i>${num(l.viewers)} assistindo</span>${l.at?' · ao vivo há '+since(l.at):''}`:API?'Sem live no ar agora':'Status ao vivo indisponível'}</p>`};
 const watchAbout=()=>{const s=V.id,l=live(s),sug=L.top.filter(x=>x.slug!==s).slice(0,10);return`${l?`<p class="tt">${esc(l.title)}</p>${l.category?`<button class="chip" data-a="cat" data-c="${esc(l.category)}">${esc(l.category)}</button>`:''}`:''}<div class="btns"><a class="btn s" href="https://kick.com/${encodeURIComponent(s)}" target="_blank" rel="noopener noreferrer">${I('ext')}Abrir na Kick</a></div>${sug.length?sec('Mais lives',`<div class="rail">${sug.map(card).join('')}</div>`):''}<p class="mu sm">O vídeo e os avisos dentro do player são da Kick e não podem ser alterados pelo Brasa. A contagem de espectadores vem da API da Kick e atualiza a cada minuto.</p>`};
 const VW={
 home(){let h='<h1>Ao vivo agora</h1>';if(!API)return h+setup();
